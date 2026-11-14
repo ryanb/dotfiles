@@ -42,7 +42,20 @@ M.switcher = wezterm.action_callback(function(window, pane)
   )
 end)
 
-local function switch_by(better)
+local function has_claude(workspace)
+  for _, mux_win in ipairs(wezterm.mux.all_windows()) do
+    if mux_win:get_workspace() == workspace then
+      local info = mux_win:active_tab():active_pane():get_foreground_process_info()
+      -- The native install's executable is named after its version, so match argv instead.
+      if info and info.argv[1] and info.argv[1]:match('claude$') then
+        return true
+      end
+    end
+  end
+  return false
+end
+
+local function switch_by(better, include)
   return wezterm.action_callback(function(window, pane)
     local current = window:active_workspace()
     local workspaces = wezterm.mux.get_workspace_names()
@@ -51,7 +64,7 @@ local function switch_by(better)
     local best_time = nil
     for _, name in ipairs(workspaces) do
       local t = last_used[name] or 0
-      if name ~= current and (best_time == nil or better(t, best_time)) then
+      if name ~= current and (best_time == nil or better(t, best_time)) and (not include or include(name)) then
         best_name = name
         best_time = t
       end
@@ -65,7 +78,7 @@ end
 
 M.previous = switch_by(function(a, b) return a > b end)
 
-M.oldest = switch_by(function(a, b) return a < b end)
+M.oldest_claude = switch_by(function(a, b) return a < b end, has_claude)
 
 M.create = wezterm.action_callback(function(window, pane)
   local cwd = pane:get_current_working_dir()
