@@ -70,25 +70,16 @@ If the requested order differs from the current chain, say so explicitly: list w
 
 ## Step 2: Pre-flight — ensure each branch is fetched and in a worktree
 
-For each branch in the stack, in order:
+Run the pre-flight script with the branches bottom → top. Don't hand-write a shell loop for this step instead:
 
-1. **Fetch from origin** so we have the latest ref:
+```bash
+~/.claude/skills/rebase-stack/preflight-stack.sh <branch1> <branch2> [...]
+```
 
-   ```bash
-   git fetch origin <branch>
-   ```
+It fetches each branch, creates a local branch from `origin/<branch>` where one is missing, and prints each branch's worktree and local/origin SHAs.
 
-   If the fetch fails (no such ref on origin) and there's no local branch either, ask the user — the branch may be misspelled or only exist on a fork.
-
-2. **Ensure a local branch exists.** If `git rev-parse --verify refs/heads/<branch>` fails, create one tracking the remote:
-
-   ```bash
-   git branch <branch> origin/<branch>
-   ```
-
-3. **Ensure the branch is checked out in a worktree.** Check `git worktree list --porcelain` for `branch refs/heads/<branch>`.
-
-   After all branches have been fetched and have local refs, collect the list of branches that still need a worktree. If the list is non-empty, ask the user directly (in a plain message — do not use `AskUserQuestion`) before creating them. Wait for the user to confirm before proceeding.
+- **Exit `1`** — a branch is neither on origin nor local. Ask the user; it may be misspelled or only exist on a fork.
+- **Exit `5`** — the branches under `Needs worktree:` have no worktree. Ask the user directly (in a plain message — do not use `AskUserQuestion`) before creating them. Wait for the user to confirm before proceeding.
 
    How to create them depends on the project:
 
