@@ -57,6 +57,7 @@ config.keys = {
   { key = 'p', mods = 'SUPER|CTRL', action = workspace.previous },
   { key = 'p', mods = 'SUPER|CTRL|SHIFT', action = workspace.oldest_claude },
   { key = 'r', mods = 'SUPER|SHIFT', action = workspace.rename },
+  { key = 'w', mods = 'SUPER', action = workspace.close_tab },
   { key = 'w', mods = 'SUPER|SHIFT', action = workspace.close },
   {
     key = 'Enter',
